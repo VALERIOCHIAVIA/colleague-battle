@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colleague Battle Arena - Team Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .section h3 {
+            color: #667eea;
+            margin: 20px 0 10px 0;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"], input[type="number"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+        }
+
+        button.danger {
+            background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+        }
+
+        button.success {
+            background: linear-gradient(135deg, #2ed573 0%, #7bed9f 100%);
+        }
+
+        /* Colleghi Grid */
+        .colleagues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .colleague-card {
+            background: #f8f9fa;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .colleague-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .colleague-card.selected {
+            border-color: #2ed573;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .colleague-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #2ed573;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .colleague-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            padding-right: 30px;
+        }
+
+        .skill-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+            padding: 5px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .skill-name {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .skill-value {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .total-power {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #667eea;
+            font-weight: bold;
+            color: #667eea;
+            text-align: right;
+        }
+
+        .remove-colleague {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ff4757;
+            border: none;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 10;
+        }
+
+        /* Battle Mode Selection */
+        .mode-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .mode-card {
+            background: #f8f9fa;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mode-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .mode-card.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #e8eaff 0%, #d0d4ff 100%);
+        }
+
+        .mode-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .mode-card p {
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Teams */
+        .teams-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .team-box {
+            background: #f8f9fa;
+            border: 3px solid #667eea;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .team-box h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .team-members {
+            min-height: 100px;
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .team-member {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        /* Battle Area */
+        .battle-container {
+            margin-top: 20px;
+        }
+
+        .fighters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .fighter {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .fighter.winner {
+            border-color: #2ed573;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            animation: pulse 1s infinite;
+        }
+
+        .fighter.eliminated {
+            border-color: #ff4757;
+            opacity: 0.5;
+            filter: grayscale(0.8);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .fighter-name {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .health-bar {
+            background: #ff4757;
+            border-radius: 10px;
+            height: 25px;
+            margin: 10px 0;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2ed573, #7bed9f);
+            width: 100%;
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .battle-log {
+            background: #2d3436;
+            color: #dfe6e9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .battle-log p {
+            margin: 5px 0;
+            padding: 5px;
+            border-left: 3px solid #667eea;
+            padding-left: 10px;
+        }
+
+        .battle-log .highlight {
+            color: #2ed573;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .selected-count {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .info-box {
+            background: #e8eaff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .teams-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥊 Colleague Battle Arena - Team Edition 🥊</h1>
+
+        <!-- Elenco Colleghi -->
+        <div class="section">
+            <h2>👥 Seleziona Combattenti</h2>
+            <p style="color: #666; margin-bottom: 10px;">Clicca sui colleghi per selezionarli. Puoi selezionarne 2 o più.</p>
+            <div class="selected-count" id="selectedCount">Selezionati: 0</div>
+            
+            <div id="colleaguesGrid" class="colleagues-grid">
+                <div class="empty-state">Caricamento...</div>
+            </div>
+
+            <!-- Modalità»« di battaglia -->
+            <h3>🎯 Scegli Modalità»«</h3>
+            <div class="mode-selection">
+                <div class="mode-card active" onclick="selectMode('duel')" id="mode-duel">
+                    <h3>⚔️ Duello</h3>
+                    <p>1 vs 1 - Seleziona 2 colleghi</p>
+                </div>
+                <div class="mode-card" onclick="selectMode('royale')" id="mode-royale">
+                    <h3>👑 Battle Royale</h3>
+                    <p>Tutti contro tutti - Ultimo sopravvissuto vince</p>
+                </div>
+                <div class="mode-card" onclick="selectMode('teams')" id="mode-teams">
+                    <h3>🏆 Squadre</h3>
+                    <p>Crea 2 squadre e falle combattere</p>
+                </div>
+            </div>
+
+            <!-- Creazione Squadre -->
+            <div id="teamsSection" style="display: none;">
+                <h3>🔧 Crea le Squadre</h3>
+                <p style="color: #666; margin-bottom: 15px;">Clicca sui colleghi selezionati per assegnarli alle squadre</p>
+                
+                <div class="teams-container">
+                    <div class="team-box">
+                        <h3>🔵 Squadra A</h3>
+                        <div class="team-members" id="teamA"></div>
+                    </div>
+                    <div class="team-box">
+                        <h3>🔴 Squadra B</h3>
+                        <div class="team-members" id="teamB"></div>
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button onclick="assignToTeam('A')" class="secondary">Assegna a Squadra A</button>
+                    <button onclick="assignToTeam('B')" class="secondary">Assegna a Squadra B</button>
+                    <button onclick="clearTeams()" class="danger">Pulisci Squadre</button>
+                </div>
+            </div>
+
+            <!-- Controlli Battaglia -->
+            <div class="controls">
+                <button onclick="startBattle()" id="startBattleBtn" disabled class="success">🚀 Inizia Battaglia!</button>
+                <button onclick="clearSelection()" class="secondary">Deseleziona Tutti</button>
+            </div>
+        </div>
+
+        <!-- Area Battaglia -->
+        <div class="section" id="battleSection" style="display: none;">
+            <h2>🎬 Battaglia in Corso</h2>
+            <div class="battle-container">
+                <div class="fighters-grid" id="fightersGrid"></div>
+                <div class="battle-log" id="battleLog">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">📜 Log Battaglia</h3>
+                    <div id="logContent"></div>
+                </div>
+            </div>
+            <div class="controls">
+                <button onclick="resetBattle()" class="secondary">Chiudi Battaglia</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // I TUOI COMBATTENTI
+        // ============================================
+        const TEAM_COLLEAGUES = [
+            {
+                id: 1,
+                name: "PANICO",
+                skills: [
+                    { name: "🚬 Fumo", value: 90 },
+                    { name: "🗣️ Parlantina", value: 100 },
+                    { name: "📊 Contabilità»«", value: 80 }
+                ]
+            },
+            {
+                id: 2,
+                name: "MACHETTA",
+                skills: [
+                    { name: "💨 Scia d'odore", value: 100 },
+                    { name: "🐍 Svicolare", value: 85 },
+                    { name: "🎭 Fake it till you make it", value: 90 }
+                ]
+            },
+            {
+                id: 3,
+                name: "PAUSAMAN",
+                skills: [
+                    { name: "😎 Chill", value: 100 },
+                    { name: "👔 Stile", value: 75 },
+                    { name: "👀 Loscosità»«", value: 70 }
+                ]
+            },
+            {
+                id: 4,
+                name: "PINO",
+                skills: [
+                    { name: "😴 Nanna", value: 100 },
+                    { name: "😡 Incazzatura", value: 85 },
+                    { name: "🔥 Infamate", value: 90 }
+                ]
+            },
+            {
+                id: 5,
+                name: "WHITE GUY",
+                skills: [
+                    { name: "✨ Brillantezza", value: 100 },
+                    { name: "🛸 Complottismo", value: 95 },
+                    { name: "🙄 Invadenza", value: 85 }
+                ]
+            },
+            {
+                id: 6,
+                name: "GUARDIOLA MAN",
+                skills: [
+                    { name: "📸 Recupero foto vacanze", value: 100 },
+                    { name: "🐌 Lentezza", value: 75 },
+                    { name: "👮 Guardia", value: 50 }
+                ]
+            },
+            {
+                id: 7,
+                name: "STEFY",
+                skills: [
+                    { name: "🍳 Cucina", value: 95 },
+                    { name: "📢 Urlo", value: 80 },
+                    { name: "😊 Sorriso", value: 100 }
+                ]
+            },
+            {
+                id: 8,
+                name: "CARAUS",
+                skills: [
+                    { name: "💼 Lavoro", value: 40 },
+                    { name: "🇲🇦 Marocchi", value: 100 },
+                    { name: "✈️ Trasferta", value: 95 }
+                ]
+            }
+        ];
+        // ============================================
+
+        let colleagues = [];
+        let selectedIds = [];
+        let currentMode = 'duel';
+        let teams = { A: [], B: [] };
+        let battleInterval = null;
+        let fighters = [];
+
+        // Inizializza
+        function init() {
+            loadFromStorage();
+        }
+
+        // Carica dati salvati o usa preset
+        function loadFromStorage() {
+            try {
+                const saved = localStorage.getItem('colleagueBattleTeamData');
+                if (saved) {
+                    colleagues = JSON.parse(saved);
+                } else {
+                    colleagues = TEAM_COLLEAGUES.map((c, index) => ({
+                        ...c,
+                        id: c.id || Date.now() + index,
+                        totalPower: c.skills.reduce((sum, skill) => sum + skill.value, 0)
+                    }));
+                }
+                renderColleaguesGrid();
+            } catch (e) {
+                console.error('Errore nel caricamento dati:', e);
+                colleagues = TEAM_COLLEAGUES.map((c, index) => ({
+                    ...c,
+                    id: Date.now() + index,
+                    totalPower: c.skills.reduce((sum, skill) => sum + skill.value, 0)
+                }));
+                renderColleaguesGrid();
+            }
+        }
+
+        // Salva dati
+        function saveToStorage() {
+            try {
+                localStorage.setItem('colleagueBattleTeamData', JSON.stringify(colleagues));
+            } catch (e) {
+                console.error('Errore nel salvataggio dati:', e);
+            }
+        }
+
+        function renderColleaguesGrid() {
+            const grid = document.getElementById('colleaguesGrid');
+            
+            if (colleagues.length === 0) {
+                grid.innerHTML = '<div class="empty-state">Nessun combattente!</div>';
+                return;
+            }
+
+            grid.innerHTML = '';
+            colleagues.forEach(colleague => {
+                const card = document.createElement('div');
+                card.className = `colleague-card ${selectedIds.includes(colleague.id) ? 'selected' : ''}`;
+                card.onclick = () => toggleSelection(colleague.id);
+                
+                let skillsHtml = '';
+                colleague.skills.forEach(skill => {
+                    skillsHtml += `
+                        <div class="skill-item">
+                            <span class="skill-name">${skill.name}</span>
+                            <span class="skill-value">${skill.value}</span>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <button class="remove-colleague" onclick="event.stopPropagation(); removeColleague(${colleague.id})">&times;</button>
+                    <h3>${colleague.name}</h3>
+                    ${skillsHtml}
+                    <div class="total-power">⚡ Potenza: ${colleague.totalPower}</div>
+                `;
+                
+                grid.appendChild(card);
+            });
+
+            updateSelectedCount();
+            validateStartButton();
+        }
+
+        function toggleSelection(id) {
+            const index = selectedIds.indexOf(id);
+            if (index > -1) {
+                selectedIds.splice(index, 1);
+            } else {
+                selectedIds.push(id);
+            }
+            renderColleaguesGrid();
+        }
+
+        function updateSelectedCount() {
+            document.getElementById('selectedCount').textContent = `Selezionati: ${selectedIds.length}`;
+        }
+
+        function clearSelection() {
+            selectedIds = [];
+            renderColleaguesGrid();
+        }
+
+        function selectMode(mode) {
+            currentMode = mode;
+            
+            document.querySelectorAll('.mode-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById(`mode-${mode}`).classList.add('active');
+            
+            document.getElementById('teamsSection').style.display = mode === 'teams' ? 'block' : 'none';
+            
+            if (mode !== 'teams') {
+                teams = { A: [], B: [] };
+                renderTeams();
+            }
+            
+            validateStartButton();
+        }
+
+        function assignToTeam(team) {
+            if (selectedIds.length === 0) {
+                alert('Seleziona almeno un collega!');
+                return;
+            }
+            
+            selectedIds.forEach(id => {
+                const colleague = colleagues.find(c => c.id === id);
+                if (colleague && !teams.A.find(t => t.id === id) && !teams.B.find(t => t.id === id)) {
+                    teams[team].push(colleague);
+                }
+            });
+            
+            renderTeams();
+            clearSelection();
+            validateStartButton();
+        }
+
+        function renderTeams() {
+            const teamA = document.getElementById('teamA');
+            const teamB = document.getElementById('teamB');
+            
+            teamA.innerHTML = teams.A.length > 0 ? 
+                teams.A.map(t => `<span class="team-member">${t.name}</span>`).join('') :
+                '<div class="empty-state" style="padding: 20px;">Nessun membro</div>';
+            
+            teamB.innerHTML = teams.B.length > 0 ? 
+                teams.B.map(t => `<span class="team-member">${t.name}</span>`).join('') :
+                '<div class="empty-state" style="padding: 20px;">Nessun membro</div>';
+        }
+
+        function clearTeams() {
+            teams = { A: [], B: [] };
+            renderTeams();
+            validateStartButton();
+        }
+
+        function validateStartButton() {
+            const btn = document.getElementById('startBattleBtn');
+            let valid = false;
+            
+            if (currentMode === 'duel') {
+                valid = selectedIds.length === 2;
+            } else if (currentMode === 'royale') {
+                valid = selectedIds.length >= 2;
+            } else if (currentMode === 'teams') {
+                valid = teams.A.length > 0 && teams.B.length > 0;
+            }
+            
+            btn.disabled = !valid;
+        }
+
+        function removeColleague(id) {
+            colleagues = colleagues.filter(c => c.id !== id);
+            selectedIds = selectedIds.filter(sid => sid !== id);
+            teams.A = teams.A.filter(t => t.id !== id);
+            teams.B = teams.B.filter(t => t.id !== id);
+            saveToStorage();
+            renderColleaguesGrid();
+            renderTeams();
+            validateStartButton();
+        }
+
+        function startBattle() {
+            document.getElementById('battleSection').style.display = 'block';
+            document.getElementById('logContent').innerHTML = '';
+            
+            if (currentMode === 'duel') {
+                startDuel();
+            } else if (currentMode === 'royale') {
+                startRoyale();
+            } else if (currentMode === 'teams') {
+                startTeamsBattle();
+            }
+        }
+
+        function startDuel() {
+            const fighter1 = colleagues.find(c => c.id === selectedIds[0]);
+            const fighter2 = colleagues.find(c => c.id === selectedIds[1]);
+            
+            fighters = [
+                { ...fighter1, health: 100, maxHealth: 100 },
+                { ...fighter2, health: 100, maxHealth: 100 }
+            ];
+            
+            renderFighters();
+            addLog(`⚔️ DUELLO: ${fighter1.name} VS ${fighter2.name}`);
+            addLog('Inizia il combattimento!');
+            
+            startBattleLoop();
+        }
+
+        function startRoyale() {
+            fighters = selectedIds.map(id => {
+                const colleague = colleagues.find(c => c.id === id);
+                return { ...colleague, health: 100, maxHealth: 100 };
+            });
+            
+            renderFighters();
+            addLog(`👑 BATTLE ROYALE: ${fighters.length} combattenti!`);
+            addLog('Ultimo sopravvissuto vince!');
+            
+            startBattleLoop();
+        }
+
+        function startTeamsBattle() {
+            const teamAPower = teams.A.reduce((sum, t) => sum + t.totalPower, 0);
+            const teamBPower = teams.B.reduce((sum, t) => sum + t.totalPower, 0);
+            
+            fighters = [
+                {
+                    id: 'teamA',
+                    name: `🔵 Squadra A (${teams.A.length})`,
+                    totalPower: teamAPower,
+                    health: 100,
+                    maxHealth: 100,
+                    members: teams.A
+                },
+                {
+                    id: 'teamB',
+                    name: `🔴 Squadra B (${teams.B.length})`,
+                    totalPower: teamBPower,
+                    health: 100,
+                    maxHealth: 100,
+                    members: teams.B
+                }
+            ];
+            
+            renderFighters();
+            addLog(`🏆 BATTAGLIA A SQUADRE!`);
+            addLog(`🔵 Squadra A: ${teams.A.map(t => t.name).join(', ')} (Potenza: ${teamAPower})`);
+            addLog(`🔴 Squadra B: ${teams.B.map(t => t.name).join(', ')} (Potenza: ${teamBPower})`);
+            addLog('Inizia la battaglia!');
+            
+            startBattleLoop();
+        }
+
+        function renderFighters() {
+            const grid = document.getElementById('fightersGrid');
+            grid.innerHTML = '';
+            
+            fighters.forEach((fighter, index) => {
+                const div = document.createElement('div');
+                div.className = 'fighter';
+                div.id = `fighter-${index}`;
+                
+                const healthPercent = (fighter.health / fighter.maxHealth) * 100;
+                
+                div.innerHTML = `
+                    <div class="fighter-name">${fighter.name}</div>
+                    <div style="font-size: 12px; color: #666; margin-bottom: 5px;">⚡ ${fighter.totalPower}</div>
+                    <div class="health-bar">
+                        <div class="health-fill" id="health-${index}" style="width: ${healthPercent}%">
+                            ${Math.round(fighter.health)}%
+                        </div>
+                    </div>
+                `;
+                
+                grid.appendChild(div);
+            });
+        }
+
+        function startBattleLoop() {
+            battleInterval = setInterval(() => {
+                if (fighters.filter(f => f.health > 0).length <= 1) {
+                    endBattle();
+                    return;
+                }
+                
+                const aliveFighters = fighters.filter(f => f.health > 0);
+                
+                aliveFighters.forEach((attacker, attackerIndex) => {
+                    const potentialTargets = aliveFighters.filter((_, i) => i !== attackerIndex);
+                    if (potentialTargets.length === 0) return;
+                    
+                    const target = potentialTargets[Math.floor(Math.random() * potentialTargets.length)];
+                    const targetIndex = fighters.findIndex(f => f.id === target.id);
+                    
+                    const damage = calculateDamage(attacker, target);
+                    fighters[targetIndex].health = Math.max(0, fighters[targetIndex].health - damage);
+                    
+                    addLog(`💥 ${attacker.name} infligge <span class="highlight">${damage} danni</span> a ${target.name}`);
+                });
+                
+                renderFighters();
+            }, 1500);
+        }
+
+        function calculateDamage(attacker, defender) {
+            const baseDamage = Math.floor(Math.random() * 15) + 10;
+            const attackBonus = Math.floor(attacker.totalPower / 15);
+            const defenseBonus = Math.floor(defender.totalPower / 25);
+            
+            return Math.max(1, baseDamage + attackBonus - defenseBonus);
+        }
+
+        function addLog(message) {
+            const logContent = document.getElementById('logContent');
+            const p = document.createElement('p');
+            p.innerHTML = message;
+            logContent.appendChild(p);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+
+        function endBattle() {
+            clearInterval(battleInterval);
+            
+            const winners = fighters.filter(f => f.health > 0);
+            
+            if (winners.length === 1) {
+                const winnerIndex = fighters.findIndex(f => f.id === winners[0].id);
+                document.getElementById(`fighter-${winnerIndex}`).classList.add('winner');
+                addLog(`🏆 <span class="highlight">VINCITORE: ${winners[0].name}!</span>`);
+                
+                if (currentMode === 'teams' && winners[0].members) {
+                    addLog(`🎉 La squadra è: ${winners[0].members.map(m => m.name).join(', ')}`);
+                }
+            } else if (winners.length === 0) {
+                addLog(`🤝 <span class="highlight">PAREGGIO! Tutti eliminati!</span>`);
+            }
+            
+            fighters.forEach((fighter, index) => {
+                if (fighter.health <= 0) {
+                    document.getElementById(`fighter-${index}`).classList.add('eliminated');
+                }
+            });
+        }
+
+        function resetBattle() {
+            clearInterval(battleInterval);
+            document.getElementById('battleSection').style.display = 'none';
+            fighters = [];
+        }
+
+        // Init
+        init();
+    </script>
+</body>
+</html>
